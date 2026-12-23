@@ -2,6 +2,13 @@ import json
 import time
 
 
+COASTAL_VEHICLE_REQUIREMENTS = {
+    "coastal_boat",
+    "coastal_guard_boat",
+    "coastal_helicopter",
+}
+
+
 def get_ambulance_total(mission):
     requirements = mission.get("requirements", {})
     additional = mission.get("additional", {})
@@ -55,6 +62,11 @@ for i in data:
         possiblemissions = [d for d in data if d["base_mission_id"] in i["exp"]]
         for k in possiblemissions:
             for j in k["requirements"]:
+                if (
+                    j in COASTAL_VEHICLE_REQUIREMENTS
+                    and "ocean_missions" not in i["additional"].get("vehicle_groups", [])
+                ):
+                    continue
                 if(isinstance(k["requirements"][j], int)):
                     if(j == "ambulances" or j == "ambulance"):
                         if(ambulance_key == None):
